@@ -1,13 +1,79 @@
 {
     "version": "2.0.0",
     "tasks": [
-        { "type": "npm", "script": "check", "problemMatcher": [], "group": { "kind": "build", "isDefault": true } },
-        { "type": "npm", "script": "watch", "problemMatcher": [], "isBackground": true },
-        { "type": "npm", "script": "watch:preview", "problemMatcher": [], "isBackground": true },
-        { "type": "npm", "script": "validate", "problemMatcher": [] },
-        { "type": "npm", "script": "test", "problemMatcher": [] },
-        { "type": "npm", "script": "build", "problemMatcher": [] },
-        { "type": "npm", "script": "lint", "problemMatcher": [] },
-        { "type": "npm", "script": "format:check", "problemMatcher": [] }
+        {
+            "label": "Lily's TPA Homes Warps: Watch Minecraft",
+            "type": "npm",
+            "script": "watch",
+            "isBackground": true,
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            }
+        },
+        {
+            "label": "Lily's TPA Homes Warps: Watch Preview",
+            "type": "npm",
+            "script": "watch:preview",
+            "isBackground": true,
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            }
+        },
+        {
+            "label": "Lily's TPA Homes Warps: Build .mcaddon",
+            "type": "npm",
+            "script": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Lily's TPA Homes Warps: Check lint/format",
+            "type": "npm",
+            "script": "lint",
+            "problemMatcher": []
+        },
+        {
+            "label": "Lily's TPA Homes Warps: Fix lint/format",
+            "type": "npm",
+            "script": "lint:fix",
+            "problemMatcher": []
+        },
+        {
+            "label": "Lily's TPA Homes Warps: Format code",
+            "type": "npm",
+            "script": "format",
+            "problemMatcher": []
+        },
+        {
+            "label": "Lily's TPA Homes Warps: Run tests",
+            "type": "npm",
+            "script": "test",
+            "problemMatcher": []
+        },
+        {
+            "type": "npm",
+            "script": "check",
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "label": "Lily's TPA Homes Warps: Check and build"
+        },
+        {
+            "type": "npm",
+            "script": "validate",
+            "problemMatcher": [],
+            "label": "Lily's TPA Homes Warps: Validate pack"
+        },
+        {
+            "type": "npm",
+            "script": "format:check",
+            "problemMatcher": [],
+            "label": "Lily's TPA Homes Warps: Check formatting"
+        }
     ]
 }

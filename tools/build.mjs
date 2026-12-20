@@ -7,7 +7,7 @@ import { packZip } from "./zip.mjs";
 export function build(output = join(root, "builds"), project) {
     const { files, version } = validate(project);
     mkdirSync(output, { recursive: true });
-    const base = join(output, "Lilys TPA Homes Warps v" + version);
+    const base = join(output, "LilysTPAHomesWarps-v" + version);
     const pack = base + ".mcpack";
     const addon = base + ".mcaddon";
     writeFileSync(pack, packZip(files));
