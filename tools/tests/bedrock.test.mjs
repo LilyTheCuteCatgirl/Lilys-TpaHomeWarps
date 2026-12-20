@@ -94,7 +94,21 @@ function execute(name, player, targets) {
 }
 
 test("Public commands and operator-only commands retain their permissions", () => {
-    const regular = ["tpa", "tpahere", "tpaccept", "tpdeny", "rtp", "sethome", "home", "listhome", "delhome", "removehome", "warp", "listwarp", "spawn"];
+    const regular = [
+        "tpa",
+        "tpahere",
+        "tpaccept",
+        "tpdeny",
+        "rtp",
+        "sethome",
+        "home",
+        "listhome",
+        "delhome",
+        "removehome",
+        "warp",
+        "listwarp",
+        "spawn",
+    ];
     const admin = ["configrtp", "managehomes", "addwarp", "removewarp", "placespawn"];
 
     for (const name of regular) assert.equal(commands.get("lilywp:" + name)?.permissionLevel, 0, name);
