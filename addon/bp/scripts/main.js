@@ -12,7 +12,7 @@ import { findOnlinePlayerByName, teleportToRecord } from "./commands/shared.js";
 const MENU_ITEMS = new Set(["minecraft:map", "minecraft:filled_map"]);
 
 const LOADED_MESSAGE =
-    "§r<§d§lLilys Tpa Warps & homes§4§l v2.0.0§r> §bscripts loaded! \n" + "§7use a map to open the menu or use the custom commands!";
+    "§r<§d§lLilys Tpa Warps & homes§4§l v2.0.1§r> §bscripts loaded! \n" + "§7use a map to open the menu or use the custom commands!";
 
 system.beforeEvents.startup.subscribe((event) => {
     const registry = event.customCommandRegistry;

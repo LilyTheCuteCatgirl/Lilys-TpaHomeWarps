@@ -1,7 +1,7 @@
 {
   "format_version": 2,
   "header": {
-    "name": "§l§dLilys Tpa Warps & Homes §4v2.0.0",
+    "name": "§l§dLilys Tpa Warps & Homes §4v2.0.1",
     "description": "§d§lMade by LilyTheCatgirl (LilyTheCat9862 in mc) §gDiscord server: https://discord.gg/mVJmmAuQeX",
     "min_engine_version": [
       1,
@@ -12,7 +12,7 @@
     "version": [
       2,
       0,
-      0
+      1
     ]
   },
   "modules": [
@@ -24,7 +24,7 @@
       "version": [
         2,
         0,
-        0
+        1
       ]
     }
   ],

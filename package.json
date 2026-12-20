@@ -1,6 +1,6 @@
 {
     "name": "lilys-tpa-homes-warps",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "private": true,
     "type": "module",
     "description": "Development tools for Lily's TPA Homes Warps for Minecraft Bedrock",
