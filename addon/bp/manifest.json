@@ -1,0 +1,44 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "§l§dLilys Tpa Warps & Homes §4v2.0.0",
+    "description": "§d§lMade by LilyTheCatgirl (LilyTheCat9862 in mc) §gDiscord server: https://discord.gg/mVJmmAuQeX",
+    "min_engine_version": [
+      1,
+      26,
+      30
+    ],
+    "uuid": "b5fe0a9c-2a8b-4a6d-9f5f-0f2b6a0c7f2e",
+    "version": [
+      2,
+      0,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "7d1c1a8f-5f9a-4c8f-bb5f-0d1b5a6c3e11",
+      "version": [
+        2,
+        0,
+        0
+      ]
+    }
+  ],
+  "capabilities": [
+    "script_eval"
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.7.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.1.0"
+    }
+  ]
+}
