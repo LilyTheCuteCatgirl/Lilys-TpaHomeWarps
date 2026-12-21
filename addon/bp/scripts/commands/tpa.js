@@ -16,9 +16,7 @@ function loadRequests() {
         }
     }
 
-    if (changed) saveObject(REQUESTS_PROPERTY, requests);
-
-    return requests;
+    return { requests, changed };
 }
 
 function onlineByIdentityId(identityId) {
@@ -42,7 +40,7 @@ function createRequest(requester, target, direction) {
     const targetId = getIdentityId(target);
     if (!requesterId || !targetId) return requester.sendMessage("§cCould not prepare that teleport request. Please try again.");
 
-    const requests = loadRequests();
+    const { requests } = loadRequests();
     requests[targetId] = {
         requesterId,
         requesterName: requester.name,
@@ -99,9 +97,14 @@ export function registerTpaCommands(registry) {
 
             runNextTick(() => {
                 const targetId = getIdentityId(target);
-                const requests = loadRequests();
+                const { requests, changed } = loadRequests();
                 const request = targetId ? requests[targetId] : null;
-                if (!request) return target.sendMessage("§7You have no active teleport request.");
+
+                if (!request) {
+                    if (changed) saveObject(REQUESTS_PROPERTY, requests);
+
+                    return target.sendMessage("§7You have no active teleport request.");
+                }
 
                 delete requests[targetId];
                 saveObject(REQUESTS_PROPERTY, requests);
@@ -141,9 +144,14 @@ export function registerTpaCommands(registry) {
 
             runNextTick(() => {
                 const targetId = getIdentityId(target);
-                const requests = loadRequests();
+                const { requests, changed } = loadRequests();
                 const request = targetId ? requests[targetId] : null;
-                if (!request) return target.sendMessage("§7You have no active teleport request.");
+
+                if (!request) {
+                    if (changed) saveObject(REQUESTS_PROPERTY, requests);
+
+                    return target.sendMessage("§7You have no active teleport request.");
+                }
 
                 delete requests[targetId];
                 saveObject(REQUESTS_PROPERTY, requests);

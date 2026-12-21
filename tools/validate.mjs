@@ -20,7 +20,7 @@ export function validate({ files, pkg, lock } = readProject()) {
     const version = header.version.join(".");
     assert(header.version.length === 3 && header.version.every((n) => Number.isSafeInteger(n) && n >= 0), "Invalid header version");
     assert.equal(header.uuid, packId, "Unexpected pack UUID");
-    assert.equal(header.name, "§l§dLilys Tpa Warps & Homes §4v" + version, "Incorrect in-game name");
+    assert.equal(header.name, "Lilys Tpa Warps & Homes v" + version, "Incorrect in-game name");
     const ids = new Set();
 
     for (const item of [header, ...modules]) {

@@ -2,7 +2,7 @@
 
 import { CommandPermissionLevel, CustomCommandParamType } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { getAllSavedPlayerNameEntries } from "../nameDatabase.js";
+import { getSavedPlayerNameEntriesMatching } from "../nameDatabase.js";
 import {
     cleanName,
     failure,
@@ -102,17 +102,10 @@ function migrateLegacyHomesForPlayer(player, allHomes) {
 
     // Fallback for worlds where scoreboardIdentity still cannot be exposed:
     // use the old name database only when it identifies exactly one home owner.
-    const lowerName = String(player.name ?? "").toLocaleLowerCase();
-    const nameMatches = getAllSavedPlayerNameEntries()
-        .filter(
-            (entry) =>
-                String(entry.name ?? "").toLocaleLowerCase() === lowerName &&
-                String(entry.identityId) !== stableId &&
-                allHomes[String(entry.identityId)],
-        )
-        .map((entry) => String(entry.identityId));
+    const uniqueNameMatches = getSavedPlayerNameEntriesMatching(player.name, true)
+        .filter((entry) => entry.identityId !== stableId && allHomes[entry.identityId])
+        .map((entry) => entry.identityId);
 
-    const uniqueNameMatches = Array.from(new Set(nameMatches));
     if (uniqueNameMatches.length === 1) {
         legacyKeys.add(uniqueNameMatches[0]);
     }
@@ -349,11 +342,13 @@ export function registerHomeCommands(registry) {
 
                 const key = normalizeKey(name);
 
-                /*
-                 * Replacing an existing home does NOT count
-                 * against the 10-home maximum.
-                 */
-                if (!homes[key] && Object.keys(homes).length >= MAX_HOMES_PER_PLAYER) {
+                if (Object.prototype.hasOwnProperty.call(homes, key)) {
+                    player.sendMessage(`§cYou cannot replace your home §e${name}§c. Delete it with §e/delhome <name>§c first.`);
+
+                    return;
+                }
+
+                if (Object.keys(homes).length >= MAX_HOMES_PER_PLAYER) {
                     player.sendMessage(`§cYou already have ${MAX_HOMES_PER_PLAYER} homes. ` + "Delete one with §e/delhome <name>§c first.");
 
                     return;

@@ -2,7 +2,7 @@
 
 import { CommandPermissionLevel, CustomCommandParamType, Player } from "@minecraft/server";
 import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui";
-import { getAllSavedPlayerNameEntries } from "../nameDatabase.js";
+import { getSavedPlayerNameEntriesMatching } from "../nameDatabase.js";
 import {
     cleanName,
     failure,
@@ -63,11 +63,7 @@ function findSavedPlayerByExactName(nameRaw) {
         };
     }
 
-    const lowerName = name.toLowerCase();
-
-    const entries = getAllSavedPlayerNameEntries();
-
-    const matches = entries.filter((entry) => String(entry.name ?? "").toLowerCase() === lowerName);
+    const matches = getSavedPlayerNameEntriesMatching(name);
 
     if (matches.length === 0) {
         return {

@@ -335,7 +335,7 @@ function getSafeLandingFromColumn(dimension, x, z, allowWater) {
 // Temporary chunk loading
 // ============================================================
 
-async function inspectRtpLocation(dimension, x, z, allowWater, identifier) {
+async function inspectRtpLocation(player, dimension, x, z, allowWater, identifier) {
     const manager = world.tickingAreaManager;
 
     /*
@@ -372,6 +372,10 @@ async function inspectRtpLocation(dimension, x, z, allowWater, identifier) {
          * createTickingArea resolves once the
          * destination chunks are actually loaded.
          */
+
+        // The player can leave while chunk loading is pending. The finally
+        // block still releases the area, without probing an unused column.
+        if (!player.isValid) return null;
 
         return getSafeLandingFromColumn(dimension, x, z, allowWater);
     } catch (error) {
@@ -427,6 +431,8 @@ function getCooldownRemaining(player, config) {
 // ============================================================
 
 async function performRtp(player) {
+    if (!player.isValid) return;
+
     const config = getRtpConfig();
 
     // ==========================================================
@@ -487,6 +493,8 @@ async function performRtp(player) {
         // ========================================================
 
         for (let attempt = 1; attempt <= MAX_LOCATION_ATTEMPTS; attempt++) {
+            if (!player.isValid) return;
+
             const candidate = getRandomRtpPosition(center, config);
 
             if (!isInsideSafeWorldRange(candidate.x, candidate.z)) {
@@ -502,7 +510,16 @@ async function performRtp(player) {
                 attempt
             ).slice(0, 80);
 
-            const destination = await inspectRtpLocation(overworld, candidate.x, candidate.z, Boolean(config.allowWater), tickingAreaId);
+            const destination = await inspectRtpLocation(
+                player,
+                overworld,
+                candidate.x,
+                candidate.z,
+                Boolean(config.allowWater),
+                tickingAreaId,
+            );
+
+            if (!player.isValid) return;
 
             if (!destination) {
                 continue;

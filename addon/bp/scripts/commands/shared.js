@@ -1,6 +1,6 @@
 import { CustomCommandStatus, Player, system, world } from "@minecraft/server";
+import { saveChunkedObject } from "../chunkStorage.js";
 
-const MAX_PROPERTY_CHARS = 30000;
 const LEGACY_IDENTITY_OBJECTIVE = "lilywp_identity";
 
 export function success(message) {
@@ -98,10 +98,12 @@ export function dimensionId(dimension) {
 }
 
 export function locationRecord(player) {
+    const location = player.location;
+
     return {
-        x: Math.floor(player.location.x),
-        y: Math.floor(player.location.y),
-        z: Math.floor(player.location.z),
+        x: Math.floor(location.x),
+        y: Math.floor(location.y),
+        z: Math.floor(location.z),
         dimension: dimensionId(player.dimension),
     };
 }
@@ -155,34 +157,7 @@ export function loadObject(baseKey, fallback = {}) {
 }
 
 export function saveObject(baseKey, value) {
-    const previousCount = Number(world.getDynamicProperty(`${baseKey}:count`)) || 0;
-    const chunks = [];
-    let current = {};
-
-    for (const [key, entry] of Object.entries(value ?? {})) {
-        const candidate = { ...current, [key]: entry };
-
-        if (JSON.stringify(candidate).length > MAX_PROPERTY_CHARS && Object.keys(current).length > 0) {
-            chunks.push(current);
-            current = { [key]: entry };
-        } else {
-            current[key] = entry;
-        }
-    }
-
-    if (Object.keys(current).length > 0 || chunks.length === 0) {
-        chunks.push(current);
-    }
-
-    world.setDynamicProperty(`${baseKey}:count`, chunks.length);
-
-    for (let i = 0; i < chunks.length; i++) {
-        world.setDynamicProperty(chunkKey(baseKey, i + 1), JSON.stringify(chunks[i]));
-    }
-
-    for (let i = chunks.length + 1; i <= previousCount; i++) {
-        world.setDynamicProperty(chunkKey(baseKey, i), undefined);
-    }
+    saveChunkedObject(world, `${baseKey}:count`, (index) => chunkKey(baseKey, index), Object.entries(value ?? {}));
 }
 
 export function findOnlinePlayerByName(input, excludingPlayer) {
@@ -192,18 +167,27 @@ export function findOnlinePlayerByName(input, excludingPlayer) {
         return { error: "Enter a player name, not a selector." };
     }
 
-    const players = world.getPlayers().filter((player) => player.id !== excludingPlayer?.id);
+    const lowerQuery = query.toLocaleLowerCase();
+    const excludingId = excludingPlayer?.id;
+    let partial = null;
+    let ambiguous = false;
 
-    const exact = players.find((player) => player.name.toLocaleLowerCase() === query.toLocaleLowerCase());
+    for (const player of world.getPlayers()) {
+        if (player.id === excludingId) continue;
 
-    if (exact) return { player: exact };
+        const lowerName = player.name.toLocaleLowerCase();
 
-    const partial = players.filter((player) => player.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+        // Exact matches always win, even after several partial matches.
+        if (lowerName === lowerQuery) return { player };
+        if (!lowerName.includes(lowerQuery)) continue;
+        if (partial) ambiguous = true;
+        else partial = player;
+    }
 
-    if (partial.length === 1) return { player: partial[0] };
-    if (partial.length > 1) {
+    if (ambiguous) {
         return { error: `More than one online player matches "${query}". Use the full name.` };
     }
+    if (partial) return { player: partial };
 
     return { error: `No online player named "${query}" was found.` };
 }

@@ -1,11 +1,79 @@
 import { world } from "@minecraft/server";
+import { saveChunkedObject } from "./chunkStorage.js";
 import { getIdentityId, getLegacyScoreboardIdentityId } from "./commands/shared.js";
 
 const NAME_DATABASE_PROPERTY = "lilynames:nameDataBase";
 const NAME_DATABASE_COUNT_PROPERTY = "lilynames:nameDataBaseCount";
-const NAME_DATABASE_MAX_CHARS = 30000;
 
 let nameDatabase = null;
+const nameIndexes = new Map();
+
+function normalizeName(name, locale) {
+    const text = String(name ?? "");
+
+    return locale ? text.toLocaleLowerCase() : text.toLowerCase();
+}
+
+function addIndexEntry(index, normalizedName, identityId) {
+    let identities = index.get(normalizedName);
+
+    if (!identities) {
+        identities = new Set();
+        index.set(normalizedName, identities);
+    }
+    identities.add(identityId);
+}
+
+function updateNameIndexes(key, previousName, name) {
+    for (const [locale, index] of nameIndexes) {
+        if (typeof name !== "string" || (previousName !== undefined && typeof previousName !== "string")) {
+            nameIndexes.delete(locale);
+            continue;
+        }
+
+        const previous = previousName === undefined ? null : normalizeName(previousName, locale);
+        const next = normalizeName(name, locale);
+
+        if (previous === next) continue;
+        if (previous !== null) {
+            const identities = index.get(previous);
+            identities?.delete(key);
+            if (identities?.size === 0) index.delete(previous);
+        }
+        addIndexEntry(index, next, key);
+    }
+}
+
+export function getSavedPlayerNameEntriesMatching(name, locale = false) {
+    let database;
+
+    try {
+        database = getNameDatabase();
+    } catch {
+        return [];
+    }
+
+    const normalized = normalizeName(name, locale);
+    let index = nameIndexes.get(locale);
+
+    if (!index) {
+        index = new Map();
+
+        for (const [identityId, savedName] of database) {
+            // Unusual legacy values still use the old String(...) comparison.
+            if (typeof savedName !== "string") {
+                return Array.from(database, ([identityId, name]) => ({ identityId, name })).filter(
+                    (entry) => normalizeName(entry.name, locale) === normalized,
+                );
+            }
+            addIndexEntry(index, normalizeName(savedName, locale), identityId);
+        }
+
+        nameIndexes.set(locale, index);
+    }
+
+    return Array.from(index.get(normalized) ?? [], (identityId) => ({ identityId, name: database.get(identityId) }));
+}
 
 function safeJsonParse(jsonText, fallbackValue) {
     try {
@@ -50,36 +118,7 @@ function getNameDatabase() {
 }
 
 function saveNameDatabase(database) {
-    const previousChunkCount = Number(world.getDynamicProperty(NAME_DATABASE_COUNT_PROPERTY)) || 0;
-
-    const entries = Array.from(database.entries());
-    const chunks = [];
-    let currentChunk = {};
-
-    for (const [key, value] of entries) {
-        const testChunk = { ...currentChunk, [key]: value };
-
-        if (JSON.stringify(testChunk).length > NAME_DATABASE_MAX_CHARS && Object.keys(currentChunk).length > 0) {
-            chunks.push(currentChunk);
-            currentChunk = { [key]: value };
-        } else {
-            currentChunk[key] = value;
-        }
-    }
-
-    if (Object.keys(currentChunk).length > 0 || chunks.length === 0) {
-        chunks.push(currentChunk);
-    }
-
-    world.setDynamicProperty(NAME_DATABASE_COUNT_PROPERTY, chunks.length);
-
-    for (let i = 0; i < chunks.length; i++) {
-        world.setDynamicProperty(getNameDatabaseChunkKey(i + 1), JSON.stringify(chunks[i]));
-    }
-
-    for (let i = chunks.length + 1; i <= previousChunkCount; i++) {
-        world.setDynamicProperty(getNameDatabaseChunkKey(i), undefined);
-    }
+    saveChunkedObject(world, NAME_DATABASE_COUNT_PROPERTY, getNameDatabaseChunkKey, Array.from(database.entries()));
 }
 
 export function rememberPlayerName(player) {
@@ -99,10 +138,14 @@ export function rememberPlayerName(player) {
         if (keys.size === 0) return false;
 
         let changed = false;
+        const name = player.name;
 
         for (const key of keys) {
-            if (database.get(key) === player.name) continue;
-            database.set(key, player.name);
+            const previousName = database.get(key);
+
+            if (previousName === name) continue;
+            database.set(key, name);
+            updateNameIndexes(key, previousName, name);
             changed = true;
         }
 
@@ -156,6 +199,7 @@ export function clearSavedPlayerNames() {
     try {
         const database = getNameDatabase();
         database.clear();
+        nameIndexes.clear();
         saveNameDatabase(database);
     } catch {}
 }
