@@ -14,11 +14,11 @@ export function setVersion(next, base = root) {
 
     const numbers = next.split(".").map(Number);
     const oldText = project.files.get("manifest.json").toString("utf8");
-    manifest.header.name = "§l§dLilys Tpa Warps & Homes §4v" + next;
+    manifest.header.name = "Lilys Tpa Warps & Homes v" + next;
     for (const item of [manifest.header, ...manifest.modules]) item.version = numbers;
     // Preserve existing manifest layout, including line endings and dependency versions.
     const text = oldText
-        .replace("§l§dLilys Tpa Warps & Homes §4v" + version, manifest.header.name)
+        .replace("Lilys Tpa Warps & Homes v" + version, manifest.header.name)
         .replace(/("version"\s*:\s*\[\s*)\d+(\s*,\s*)\d+(\s*,\s*)\d+(?=\s*\])/g, (_, prefix, a, b) => {
             return prefix + numbers[0] + a + numbers[1] + b + numbers[2];
         });

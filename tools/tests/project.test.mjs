@@ -60,7 +60,7 @@ test("Version command updates only the version fields, in-game title and welcome
     setVersion(next, base);
     const updated = validate(readProject(base));
     assert.equal(updated.version, next);
-    manifest.header.name = "§l§dLilys Tpa Warps & Homes §4v" + next;
+    manifest.header.name = "Lilys Tpa Warps & Homes v" + next;
     for (const module of [manifest.header, ...manifest.modules]) module.version = next.split(".").map(Number);
     assert.deepEqual(updated.manifest, manifest);
     assert(!updated.manifest.header.name.includes("[debug]"));
